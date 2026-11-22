@@ -1,0 +1,10 @@
+{
+  "app": {
+    "bundleName": "io.github.shaliuxin.soundcraft.hmos",
+    "vendor": "soundcraft-hmos",
+    "versionCode": 2001,
+    "versionName": "0.20.1",
+    "icon": "$media:app_icon",
+    "label": "$string:app_name"
+  }
+}

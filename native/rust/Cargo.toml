@@ -1,0 +1,66 @@
+[package]
+name = "soundcraft-hmos"
+version = "0.20.1"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "soundcraft_hmos"
+crate-type = ["staticlib"]
+
+[dependencies]
+# 上游 UI 与引擎：path 依赖，上游文件零改动。SoundApp 把宿主缝直接暴露为固有方法
+# new(Engine, Option<Player>, Services) / logic(&mut self, &Context) / ui(&mut self, &mut Ui) /
+# raw_input_hook(&mut self, &Context, &mut RawInput)，因此宿主直接驱动 wgpu+egui，不需要 eframe。
+soundcraft-ui-egui = { path = "../../../soundcraft/crates/ui-egui" }
+soundcraft-engine = { path = "../../../soundcraft/crates/engine" }
+# egui 0.37 / egui-wgpu 0.37：与 soundcraft 根 Cargo.toml 的 [patch] 同一 git fork rev，
+# 否则跨边界 egui 类型全对不上。
+egui = { version = "0.37", features = ["default_fonts", "monochrome_emoji_fonts"] }
+egui-wgpu = { version = "0.37", default-features = false, features = ["capture"] }
+# GLES/EGL 后端是鸿蒙 NDK 能直接用的那套；丢 gles 鸿蒙就没渲染后端。
+wgpu = { version = "30", default-features = false, features = ["std", "wgsl", "gles"] }
+pollster = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+log = "0.4"
+raw-window-handle = "0.6"
+libc = "0.2"
+
+# [patch] 只对 workspace 根生效；本适配层是独立 workspace，必须把 soundcraft 根 Cargo.toml 的
+# [patch.crates-io] 整段抄过来（保持 egui 全家桶同一 git fork），再做两处 OHOS 定制：
+#   1) wgpu-hal → vendored 30.0.1 鸿蒙 GLES uniform-block 修补版（沿用已验证的目录）
+#   2) cpal     → 本仓库空后端 shim（cpal 对 target_os=linux 走 ALSA，OHOS sysroot 无 libasound，
+#                 编译必挂；shim 返回「无设备」，soundcraft-playback 优雅降级为无实时音频）
+[patch.crates-io]
+ecolor = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
+emath = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
+epaint = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
+epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
+egui = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
+egui-winit = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
+egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
+egui_glow = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
+egui_extras = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
+egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
+egui_system_font_provider = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
+eframe = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
+egui_demo_lib = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
+egui_inspection = { git = "https://github.com/storytold/egui.git", rev = "6d518fc799681571963842f95b55a6b68431b15a" }
+# winit 保留 fork（若依赖图出现则不致解析失败；SoundApp 固有方法驱动，预期不进入编译图）。
+winit = { git = "https://github.com/storytold/winit.git", rev = "a517b3846ee8457d84ee4975110bfda6797c44dc" }
+# wgpu-hal：鸿蒙 GLES 需 uniform-block 修补，沿用已验证的同一 30.0.1 目录。
+wgpu-hal = { path = "../../third_party/wgpu-hal-30.0.1" }
+# cpal：替换为本仓库 OHOS 空后端 shim（见 native/cpal-ohos），让 soundcraft-playback 可编译。
+cpal = { path = "../cpal-ohos" }
+
+# SoundCraft 依赖图含大量编解码 crate（craft-audio / craft-video / symphonia / h264 / …），
+# release .a 极大。thin LTO + codegen-units=1 显著压缩体积（对齐 VectorCraft 经验：-52%），
+# 且保留全部 FFI 符号。fat LTO 更小但 400+ crate 链接极慢/易 OOM，首版用 thin 平衡。
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "debuginfo"
+
+[workspace]

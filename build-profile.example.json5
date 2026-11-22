@@ -1,0 +1,64 @@
+{
+  // 用法：将本文件复制为 build-profile.json5，再填入你自己的 AGC 调试四件套。
+  //   1) DevEco → File → Project Structure → Signing Configs → 勾选“自动签名”，
+  //      用 bundleName io.github.shaliuxin.soundcraft.hmos 生成
+  //      ~/.ohos/config/default_soundcraft-hmos_*=.{cer,csr,p12,p7b}；
+  //   2) 把这四件套路径与（DevEco 回写的）keyPassword/storePassword 填到下方 material 里；
+  //   3) `hvigor assembleHap` 即产出可被真机（OpenHarmony，AGC issuer=app_gallery）接受的 AGC 签名 HAP。
+  //
+  // 注意：签名 Profile 绑定 bundleName + 设备 UDID，且 bundleName 上架后不可改；
+  //       每个人用各自 AGC 账号生成的四件套，切勿把自己的 keyPassword/storePassword 提交进仓库。
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "FILL_IN/~/.ohos/config/default_soundcraft-hmos_xxx=.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "FILL_IN_ENCRYPTED_KEY_PASSWORD",
+          "profile": "FILL_IN/~/.ohos/config/default_soundcraft-hmos_xxx=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "FILL_IN/~/.ohos/config/default_soundcraft-hmos_xxx=.p12",
+          "storePassword": "FILL_IN_ENCRYPTED_STORE_PASSWORD"
+        }
+      }
+    ],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "targetSdkVersion": "26.0.0",
+        "compatibleSdkVersion": "26.0.0",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true
+          }
+        }
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug"
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}

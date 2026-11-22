@@ -1,0 +1,18 @@
+{
+  "UniformDataTypeDeclarations": [
+    {
+      "TypeId": "io.github.shaliuxin.soundcraft.hmos.project",
+      "BelongingToTypes": [
+        "general.file"
+      ],
+      "FilenameExtensions": [
+        ".fcproj"
+      ],
+      "MIMETypes": [
+        "application/x-soundcraft-project"
+      ],
+      "Description": "SoundCraft project",
+      "ReferenceURL": ""
+    }
+  ]
+}

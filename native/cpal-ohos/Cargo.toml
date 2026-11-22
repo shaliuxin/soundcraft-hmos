@@ -1,0 +1,17 @@
+[package]
+name = "cpal"
+version = "0.18.2"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "OHOS-only null backend for cpal: reports no audio devices so soundcraft-playback compiles and degrades to a silent clock (HarmonyOS has no ALSA backend for the real cpal)."
+publish = false
+
+# soundcraft-playback 的 manifest 里引用了 cpal 的 feature（`asio = ["cpal/asio"]`，
+# wasm 分支还引用 `wasm-bindgen`）。空后端里没有这些宿主，但必须「声明」同名 feature
+# 才能通过 cargo 的 feature 一致性校验，否则 [patch] 会被静默丢弃、回退到真 cpal（拉 ALSA 编译失败）。
+# 这里都声明为空 feature：开启等于 no-op，正好符合「无音频设备」的降级语义。
+[features]
+asio = []
+jack = []
+wasm-bindgen = []
+coreaudio = []
