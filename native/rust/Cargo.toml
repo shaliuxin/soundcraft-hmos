@@ -13,8 +13,8 @@ crate-type = ["staticlib"]
 # 上游 UI 与引擎：path 依赖，上游文件零改动。SoundApp 把宿主缝直接暴露为固有方法
 # new(Engine, Option<Player>, Services) / logic(&mut self, &Context) / ui(&mut self, &mut Ui) /
 # raw_input_hook(&mut self, &Context, &mut RawInput)，因此宿主直接驱动 wgpu+egui，不需要 eframe。
-soundcraft-ui-egui = { path = "../../../soundcraft/crates/ui-egui" }
-soundcraft-engine = { path = "../../../soundcraft/crates/engine" }
+soundcraft-ui-egui = { path = "../../soundcraft/crates/ui-egui" }
+soundcraft-engine = { path = "../../soundcraft/crates/engine" }
 # egui 0.37 / egui-wgpu 0.37：与 soundcraft 根 Cargo.toml 的 [patch] 同一 git fork rev，
 # 否则跨边界 egui 类型全对不上。
 egui = { version = "0.37", features = ["default_fonts", "monochrome_emoji_fonts"] }

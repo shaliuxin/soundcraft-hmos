@@ -1,20 +1,16 @@
 #!/usr/bin/env python3
 """生成鸿蒙应用图标（1024x1024 RGBA）。
 
-品牌来源：上游 `wordcraft/assets/app-icon/` 的 wordcraft 标志
-（`wordcraft-1024.png` 及 `hicolor/512x512/apps/ai.storyteller.wordcraft.png`）。
-
-两种风格：
-  blue  （默认，用于应用图标）品牌蓝渐变底 + 白化标志，保留等距三面的明暗层次。
-        启动器里图标只有 48~160px，浅底方案在这个尺寸会发灰，蓝底的高对比更容易辨认。
-  light （备选，最贴近上游 macOS 图标）浅色底 + 极淡等距网格 + 原色标志。
-
-几何沿用 photocraft 那张图标的实测参数：整幅 1024、圆角半径 210。鸿蒙启动器是
-按图片实际形状显示的（不额外裁切），所以圆角必须自己烘进图片。
+品牌来源：上游 `soundcraft/assets/app-icon/soundcraft-1024.png`（SoundCraft 原版图标，
+青底 + 黑白鸟形标志，已含圆角与透明外角），直接作为鸿蒙应用图标落地。
 
 用法：
-    python scripts/make_icon.py                 # 默认 copy：直接落地 wordcraft-1024.png 成品图标
-    python scripts/make_icon.py --style light out.png
+    python scripts/make_icon.py                 # 默认 copy：直接落地 soundcraft-1024.png 成品图标
+    python scripts/make_icon.py --style blue out.png   # 可选合成风格（见下，非常规）
+
+说明：soundcraft-1024.png 本身已是完整圆角图标，默认 copy 即正确成品，直接落地。
+blue/light 两种合成风格是历史遗留（当初配 wordcraft 标志用），对 SoundCraft 鸟形标志
+不适用，默认不要使用。鸿蒙启动器按图片实际形状显示（不额外裁切），圆角须烘进图片。
 """
 import os
 import sys
@@ -23,7 +19,7 @@ from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-LOGO = os.path.join(ROOT, "..", "wordcraft", "assets", "app-icon", "wordcraft-1024.png")
+LOGO = os.path.join(ROOT, "..", "soundcraft", "assets", "app-icon", "soundcraft-1024.png")
 TARGETS = [
     os.path.join(ROOT, "AppScope", "resources", "base", "media", "app_icon.png"),
     os.path.join(ROOT, "entry", "src", "main", "resources", "base", "media", "app_icon.png"),
@@ -109,7 +105,7 @@ def build_light() -> Image.Image:
 
 
 def build_copy() -> Image.Image:
-    # wordcraft 上游的 wordcraft-1024.png 已是完整圆角图标（蓝底 + 文档/笔图形），
+    # soundcraft 上游的 soundcraft-1024.png 已是完整圆角图标（青底 + 黑白鸟形标志），
     # 直接作为鸿蒙应用图标落地，无需再合成底色或重染标志。
     return Image.open(LOGO).convert("RGBA").resize((SIZE, SIZE), Image.LANCZOS)
 
