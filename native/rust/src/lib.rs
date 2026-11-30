@@ -372,6 +372,10 @@ fn services() -> Services {
             let req = serde_json::json!({ "dir": start.to_string_lossy() }).to_string();
             pick_path("pickfolder", &req).map(PathBuf::from)
         })),
+        // OHOS 系统选择器暂不支持多选（音频批量导入），返回 None 由上游走单文件路径。
+        pick_open_many: None,
+        // OHOS 宿主无独立退出钩子（进程由 ArkTS 生命周期管理），返回 None。
+        at_exit: None,
     }
 }
 
@@ -441,6 +445,9 @@ fn worker(config: Config, rx: mpsc::Receiver<Message>) {
     let engine = soundcraft_engine::Engine::default();
     let mut app = SoundApp::new(engine, None, services());
     app.set_system_fonts(false); // OHOS 无系统字体目录，用上游内嵌字体
+    // 0.21.0 起上游自带本地化（localization + i18n/zh-Hans）：把界面默认设为简体中文，
+    // 用户仍可在偏好「ui.language」里原生切换。
+    app.ui.language = soundcraft_ui_egui::localization::Language::SimplifiedChinese;
     let base = PathBuf::from(config.files.clone());
     app.autosave_dir = Some(base.join("Autosave"));
     app.preset_dir = Some(base.join("Presets"));
@@ -598,8 +605,9 @@ fn worker(config: Config, rx: mpsc::Receiver<Message>) {
                             viewport.events.push(egui::ViewportEvent::Close);
                             close = false;
                         }
-                        // 宿主缝：raw_input_hook（固有方法）→ logic/ui（固有方法）。
+                        // 宿主缝：0.21.0 起 raw_input_hook 与 before_input 分两步（对齐 apps/soundcraft 宿主）。
                         app.raw_input_hook(&ctx, &mut raw);
+                        app.before_input(&ctx);
                         let output = app_frame(&mut app, &ctx, raw);
                         for command in &output.platform_output.commands {
                             if let egui::OutputCommand::OpenUrl(url) = command {

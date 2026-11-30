@@ -468,6 +468,9 @@ pub trait StreamTrait {
     fn pause(&self) -> Result<(), Error>;
     fn clear_buffers(&self) -> Result<(), Error>;
     fn now(&self) -> StreamInstant;
+    /// 当前运行缓冲大小（`cpal` 0.18 在 `StreamTrait` 上）。空后端无设备，报 0，
+    /// `stream.rs` 的 `running_buffer` 以 `filter(|n| *n > 0)` 滤掉 0 → None，等价"后端无法报告"。
+    fn buffer_size(&self) -> Result<FrameCount, Error>;
 }
 
 impl StreamTrait for Stream {
@@ -482,6 +485,9 @@ impl StreamTrait for Stream {
     }
     fn now(&self) -> StreamInstant {
         StreamInstant(0)
+    }
+    fn buffer_size(&self) -> Result<FrameCount, Error> {
+        Ok(0)
     }
 }
 
