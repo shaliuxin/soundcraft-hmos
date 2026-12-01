@@ -145,6 +145,19 @@ fn bundled_han() -> FontData {
     FontData::from_static(BUNDLED_HAN)
 }
 
+/// HarmonyOS exposes no CJK face to a sandboxed app: the hardcoded desktop paths in [`HAN`] do not
+/// exist under the app's sandbox, and there is no `fc-match` to resolve one, so a Chinese interface
+/// and Chinese session/track/clip names would draw as boxes. Embed a full Noto Sans SC (OFL-1.1)
+/// face as the Han fallback, mirroring the web build's [`BUNDLED_HAN`]. See `assets/fonts/OFL.txt`
+/// and `OFL-NotoSansSC.txt`.
+#[cfg(all(target_os = "linux", target_env = "ohos"))]
+const BUNDLED_HAN_OHOS: &[u8] = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets/fonts/NotoSansSC-Regular.ttf"));
+
+#[cfg(all(target_os = "linux", target_env = "ohos"))]
+fn bundled_han_ohos() -> FontData {
+    FontData::from_static(BUNDLED_HAN_OHOS)
+}
+
 /// Appends `name` as the lowest-priority fallback of every family. Only appends, so the order the
 /// faces are added in is the order glyphs are looked up in.
 fn add_fallback(fonts: &mut FontDefinitions, name: &'static str, font: FontData) {
@@ -204,6 +217,12 @@ pub fn definitions(system_fonts: bool) -> FontDefinitions {
                 add_fallback(&mut fonts, name, font);
             }
         }
+        // HarmonyOS: no reachable system CJK face (see [`BUNDLED_HAN_OHOS`]) — embed the full
+        // Noto Sans SC as the last Han fallback of every family so Chinese never draws boxes.
+        // Appended after the system faces (which resolve to `None` on OHOS), so it only ever
+        // serves as the Han fallback, mirroring the web build's [`bundled_han`].
+        #[cfg(all(target_os = "linux", target_env = "ohos"))]
+        add_fallback(&mut fonts, "ohos-han", bundled_han_ohos());
     }
     #[cfg(target_arch = "wasm32")]
     {
